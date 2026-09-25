@@ -41,11 +41,11 @@ Framework Features:
 
 ## Getting Started
 
-- Setup Guide
+[Setup Guide](https://github.com/End3r6/URPUnderwaterEffects/wiki/Setup-Guide)
 
 ## Extending The Framework
 
-- Custom Underwater Effects Tutorial
+[Custom Underwater Effects Tutorial](https://github.com/End3r6/URPUnderwaterEffects/wiki/Creating-Custom-Effects)
 
 ---
 
