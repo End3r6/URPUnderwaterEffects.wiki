@@ -130,9 +130,6 @@ If everything is configured correctly:
 # Next Step
 
 Once the system is running, see:
-
-```text
-Custom Underwater Effects Tutorial
-```
+[Custom Underwater Effects Tutorial](https://github.com/End3r6/URPUnderwaterEffects/wiki/Creating-Custom-Effects)
 
 for information about creating your own underwater rendering effects.
