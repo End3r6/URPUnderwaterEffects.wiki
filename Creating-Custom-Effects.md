@@ -37,20 +37,12 @@ using System;
 using UnityEngine.Rendering;
 
 [Serializable]
-[VolumeComponentMenu(
-    "Underwater Effects/Example")]
-public sealed class ExampleVolume
-    : VolumeComponent
+[VolumeComponentMenu("Underwater Effects/Example")]
+public sealed class ExampleVolume : VolumeComponent
 {
-    public ClampedFloatParameter intensity =
-        new ClampedFloatParameter(
-            1f,
-            0f,
-            10f);
+    public ClampedFloatParameter intensity = new ClampedFloatParameter(1f, 0f, 10f);
 
-    public BoolParameter debug =
-        new BoolParameter(
-            false);
+    public BoolParameter debug = new BoolParameter(false);
 }
 ```
 
@@ -72,15 +64,10 @@ Example:
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.RenderGraphModule;
 
-[UnderwaterEffect(
-    After =
-        UnderwaterEffectOrder.Fog)]
-public sealed class ExampleEffect
-    : UnderwaterEffect<ExampleVolume>
+[UnderwaterEffect(After = UnderwaterEffectOrder.Fog)]
+public sealed class ExampleEffect : UnderwaterEffect<ExampleVolume>
 {
-    public override void RecordRenderGraph(
-        RenderGraph renderGraph,
-        ContextContainer frameData)
+    public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)
     {
         if (!IsActive())
             return;
@@ -97,8 +84,7 @@ public sealed class ExampleEffect
 The base class automatically provides access to the active volume.
 
 ```csharp
-float intensity =
-    Volume.intensity.value;
+float intensity = Volume.intensity.value;
 ```
 
 No manual volume lookups are required.
@@ -128,17 +114,13 @@ Insert effects relative to built-in stages.
 Run before fog:
 
 ```csharp
-[UnderwaterEffect(
-    Before =
-        UnderwaterEffectOrder.Fog)]
+[UnderwaterEffect(Before = UnderwaterEffectOrder.Fog)]
 ```
 
 Run after fog:
 
 ```csharp
-[UnderwaterEffect(
-    After =
-        UnderwaterEffectOrder.Fog)]
+[UnderwaterEffect(After = UnderwaterEffectOrder.Fog)]
 ```
 
 ## Also Supported
@@ -168,8 +150,7 @@ Avoid directly using built-in stage values unless you intentionally want to shar
 Example:
 
 ```csharp
-[UnderwaterEffect(
-    UnderwaterEffectOrder.Fog)]
+[UnderwaterEffect(UnderwaterEffectOrder.Fog)]
 ```
 
 This places the effect at the exact same execution stage as the built-in fog effect.
@@ -201,72 +182,44 @@ using UnityEngine.Rendering.RenderGraphModule;
 using UnityEngine.Rendering.RenderGraphModule.Util;
 using UnityEngine.Rendering.Universal;
 
-[UnderwaterEffect(
-    After =
-        UnderwaterEffectOrder.Fog)]
-public sealed class ExampleEffect
-    : UnderwaterEffect<ExampleVolume>
+[UnderwaterEffect(After = UnderwaterEffectOrder.Fog)]
+public sealed class ExampleEffect : UnderwaterEffect<ExampleVolume>
 {
     private readonly Material material;
 
     public ExampleEffect()
     {
-        material =
-            CoreUtils.CreateEngineMaterial(
-                Shader.Find(
-                    "Hidden/Example"));
+        material = CoreUtils.CreateEngineMaterial(Shader.Find("Hidden/Example"));
     }
 
-    public override void RecordRenderGraph(
-        RenderGraph renderGraph,
-        ContextContainer frameData)
+    public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)
     {
         if (!IsActive())
             return;
 
-        UniversalResourceData resourceData =
-            frameData.Get<UniversalResourceData>();
+        UniversalResourceData resourceData = frameData.Get<UniversalResourceData>();
 
         if (resourceData.isActiveTargetBackBuffer)
             return;
 
-        TextureHandle cameraColor =
-            resourceData.activeColorTexture;
+        TextureHandle cameraColor = resourceData.activeColorTexture;
 
-        TextureDesc descriptor =
-            cameraColor.GetDescriptor(
-                renderGraph);
+        TextureDesc descriptor = cameraColor.GetDescriptor(renderGraph);
 
-        descriptor.name =
-            "Example Effect";
+        descriptor.name = "Example Effect";
 
-        TextureHandle destination =
-            renderGraph.CreateTexture(
-                descriptor);
+        TextureHandle destination = renderGraph.CreateTexture(descriptor);
 
-        material.SetFloat(
-            "_Intensity",
-            Volume.intensity.value);
+        material.SetFloat("_Intensity", Volume.intensity.value);
 
-        renderGraph.AddBlitPass(
-            new RenderGraphUtils
-                .BlitMaterialParameters(
-                    cameraColor,
-                    destination,
-                    material,
-                    0),
-            "Example Effect");
+        renderGraph.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(cameraColor, destination, material, 0), "Example Effect");
 
-        renderGraph.AddCopyPass(
-            destination,
-            cameraColor,
-            "Example Effect Copy");
+        renderGraph.AddCopyPass(destination, cameraColor, "Example Effect Copy");
     }
 
     public override void Dispose()
     {
-        CoreUtils.Destroy(
-            material);
+        CoreUtils.Destroy(material);
     }
 }
 ```
@@ -291,16 +244,9 @@ _TransparentDepthTexture
 Separates underwater pixels from pixels above the water surface.
 
 ```hlsl
-float horizonMask =
-    SAMPLE_TEXTURE2D(
-        _WaterLineMask,
-        sampler_WaterLineMask,
-        input.uv).r;
+float horizonMask = SAMPLE_TEXTURE2D(_WaterLineMask, sampler_WaterLineMask, input.uv).r;
 
-float underwaterMask =
-    saturate(
-        1.0 -
-        horizonMask);
+float underwaterMask = saturate(1.0 - horizonMask);
 ```
 
 ## Transparent Depth Texture
@@ -317,11 +263,7 @@ A = Reserved
 ```
 
 ```hlsl
-float4 transparentData =
-    SAMPLE_TEXTURE2D(
-        _TransparentDepthTexture,
-        sampler_TransparentDepthTexture,
-        input.uv);
+float4 transparentData = SAMPLE_TEXTURE2D(_TransparentDepthTexture, sampler_TransparentDepthTexture, input.uv);
 
 float depth = transparentData.r;
 float thickness = transparentData.g;
